@@ -781,8 +781,10 @@ impl Core {
         self.inner().store.items.iter().find(|i| i.id == id).cloned()
     }
 
+    /// Something runs, waits in the queue or waits for the user.
     pub fn is_busy(&self) -> bool {
-        !self.inner().active.is_empty()
+        let inner = self.inner();
+        !inner.active.is_empty() || !inner.questions.is_empty() || inner.store.items.iter().any(|i| i.state == "queued")
     }
 
     fn look_for_update(self: &Arc<Self>, asked: bool) {

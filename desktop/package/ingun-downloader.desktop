@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=IngUn Downloader
+Comment=Downloads files and videos quickly
+Comment[th]=ดาวน์โหลดไฟล์และวิดีโอได้เร็ว
+Exec=ingun-downloader %U
+Icon=ingun-downloader
+Terminal=false
+Categories=Network;FileTransfer;
+StartupWMClass=ingun-downloader

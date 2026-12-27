@@ -1,0 +1,160 @@
+name: Build
+
+on:
+  pull_request:
+    paths-ignore: ["website/**", "**.md"]
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore: ["website/**", "**.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unit tests
+        run: cargo test --locked --workspace --exclude ingun-android
+      - name: Build for the tests
+        run: cargo build --locked -p ingun-downloader --features testing
+      - name: Use the app
+        run: python desktop/tests/app.py target/debug/ingun-downloader.exe shots
+        timeout-minutes: 6
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots-windows
+          path: shots
+      - name: Package
+        shell: pwsh
+        run: |
+          cargo build --locked --release -p ingun-downloader
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/ingun-downloader.exe dist/IngUnDownloader.exe
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          & $iscc "/DVersion=$version" desktop/package/windows.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Move-Item dist/IngUnDownloader.exe dist/IngUn-Downloader-Portable-x64.exe
+          Get-ChildItem dist
+      - name: Install, update and uninstall
+        run: python desktop/tests/update.py target/debug/ingun-downloader.exe dist/IngUn-Downloader-Setup-x64.exe
+        timeout-minutes: 8
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist
+
+  macos:
+    # Apple silicon runners are often out of capacity, so the tests run on Intel. The app is built for both.
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unit tests
+        run: cargo test --locked --workspace --exclude ingun-android
+      - name: Build for the tests
+        run: |
+          cargo build --locked -p ingun-downloader --features testing
+          desktop/package/macos.sh target/debug/ingun-downloader target/e2e
+      - name: Use the app
+        run: python3 desktop/tests/app.py "target/e2e/IngUn Downloader.app/Contents/MacOS/ingun-downloader" shots
+        timeout-minutes: 6
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots-macos
+          path: shots
+      - name: Package
+        run: |
+          rustup target add x86_64-apple-darwin aarch64-apple-darwin
+          for target in x86_64-apple-darwin aarch64-apple-darwin; do
+            cargo build --locked --release -p ingun-downloader --target $target
+          done
+          mkdir -p dist stage
+          lipo -create -output stage/ingun-downloader target/{x86_64,aarch64}-apple-darwin/release/ingun-downloader
+          desktop/package/macos.sh stage/ingun-downloader stage
+          python3 -m venv venv
+          venv/bin/pip install --quiet dmgbuild==1.6.7
+          venv/bin/dmgbuild -s desktop/package/dmg.py -D "app=stage/IngUn Downloader.app" "IngUn Downloader" dist/IngUn-Downloader-macOS-universal.dmg
+          ls -l dist
+      - name: Update the installed app
+        run: python3 desktop/tests/update.py "target/e2e/IngUn Downloader.app/Contents/MacOS/ingun-downloader" dist/IngUn-Downloader-macOS-universal.dmg
+        timeout-minutes: 8
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: dist
+
+  linux:
+    # The oldest system that the packages should run on.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install what the window and the tests need
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev xvfb dbus-x11 ffmpeg desktop-file-utils fonts-thai-tlwg
+      - name: Unit tests
+        run: cargo test --locked --workspace --exclude ingun-android
+      - name: Download from a test server
+        run: |
+          cargo build --locked -p ingun-core --example drive --features testing
+          python3 core/tests/core.py target/debug/examples/drive
+        timeout-minutes: 10
+      - name: Use the app
+        run: |
+          cargo build --locked -p ingun-downloader --features testing
+          xvfb-run -a -s "-screen 0 1100x760x24" dbus-run-session python3 desktop/tests/app.py target/debug/ingun-downloader shots
+        timeout-minutes: 10
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots-linux
+          path: shots
+      - name: Package
+        run: |
+          cargo build --locked --release -p ingun-downloader
+          desktop/package/linux.sh target/release/ingun-downloader dist
+          desktop-file-validate desktop/package/ingun-downloader.desktop
+      - name: Install and update
+        run: |
+          xvfb-run -a dbus-run-session python3 desktop/tests/update.py target/debug/ingun-downloader dist/IngUn-Downloader-Linux-x64.tar.gz
+          sudo apt-get install -y ./dist/IngUn-Downloader-Linux-x64.deb
+          echo '{"v":1,"kind":"state","default":true}' | ingun-downloader --add - | grep accepted
+          mkdir unpacked && tar -C unpacked -xzf dist/IngUn-Downloader-Linux-x64.tar.gz
+          unpacked/ingun-downloader/install.sh
+          echo '{"v":1,"kind":"state","default":true}' | ~/.local/bin/ingun-downloader --add - | grep accepted
+          unpacked/ingun-downloader/install.sh remove
+        timeout-minutes: 8
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: dist
+
+  # Fails when a library in use has a known security problem.
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo install cargo-audit --locked && cargo audit

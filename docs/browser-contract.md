@@ -45,7 +45,7 @@ the new process passes the job on to it.
 | `referrer`, `userAgent` | As the browser would send them |
 | `cookie` | A ready `Cookie` header for the host of `url` only. The app drops it on a redirect to another host or from https to http, and keeps it only in memory |
 | `page`, `title` | Where the user was. Shown in the question, and opened again when an address has expired |
-| `private` | From a private window. The app keeps no history of it and forgets it when it ends |
+| `private` | From a private window, which only hands over what the user picked. The app keeps no history of it and forgets it when it ends |
 | `token` | What the app gave the browser earlier, see "Do not ask again" |
 
 A line is at most 256 KiB. `blob:`, `data:` and the results of a form `POST` are not handed over; the browser keeps those.
@@ -64,7 +64,7 @@ One line of JSON at a time on stdout:
 | `{"v": 1, "state": "cancelled"}` | cancels its own download: the user does not want the file |
 
 If the process ends without a last line, or says anything else, that counts as `browser`. `accepted` may come without
-"asking" before it. If the browser closes the process or its pipe, the app takes the question back.
+"asking" before it. If the browser ends the process, the app takes the question back.
 
 At most 20 questions wait at once. The app answers `browser` to more than that.
 
@@ -78,7 +78,7 @@ goes to a page.
 
 ### Whether it is the default
 
-When its setting changes, and once each time it starts while the app is installed, the browser may send
+When its setting changes, the browser sends
 `{"v": 1, "kind": "state", "default": true}` (or `false`) the same way. The app only shows it, opens no window and answers
 `{"v": 1, "state": "accepted"}`. If the app is not running it notes the value and ends.
 

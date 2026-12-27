@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IngUn Downloader</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header id="top">
+  <img src="logo.png" alt="" width="38" height="38">
+  <form id="add">
+    <input id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" autocapitalize="off">
+    <button class="main" type="submit"></button>
+  </form>
+</header>
+<div id="middle">
+  <nav id="side"></nav>
+  <main id="page"></main>
+</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="ask"></dialog>
+<dialog id="sure"></dialog>
+<div id="menu" role="menu" hidden></div>
+<script src="text.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

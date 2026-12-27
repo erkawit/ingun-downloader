@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The version is the one of the workspace: 1.2.3 becomes 10203.
+def version = (file('../../Cargo.toml').text =~ /(?m)^version = "(\d+)\.(\d+)\.(\d+)"/)[0]
+
+android {
+    namespace 'com.ingun.downloader'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId 'com.ingun.downloader'
+        minSdk 26
+        targetSdk 36
+        versionCode version[1].toInteger() * 10000 + version[2].toInteger() * 100 + version[3].toInteger()
+        versionName "${version[1]}.${version[2]}.${version[3]}"
+    }
+
+    buildFeatures.buildConfig true
+
+    signingConfigs {
+        release {
+            def keystore = System.getenv('INGUN_KEYSTORE')
+            if (keystore) {
+                storeFile file(keystore)
+                storePassword System.getenv('INGUN_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('INGUN_KEY_ALIAS')
+                keyPassword System.getenv('INGUN_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Without a release key the APK is signed with the machine's debug key. It installs, but it
+            // cannot update a copy that was signed on another machine.
+            signingConfig System.getenv('INGUN_KEYSTORE') ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    androidResources {
+        generateLocaleConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// The interface is the same as on the desktop.
+def ui = tasks.register('ui', Copy) {
+    from '../../ui'
+    into layout.buildDirectory.dir('ui/ui')
+}
+android.sourceSets.main.assets.srcDirs += layout.buildDirectory.dir('ui').get().asFile
+tasks.named('preBuild') { dependsOn ui }

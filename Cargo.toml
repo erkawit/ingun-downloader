@@ -1,5 +1,5 @@
 [workspace]
-members = ["core", "desktop"]
+members = ["core", "desktop", "android/jni"]
 default-members = ["core", "desktop"]
 resolver = "3"
 

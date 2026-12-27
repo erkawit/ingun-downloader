@@ -274,9 +274,14 @@ function drawQuestion() {
   if (!box.open) box.showModal();
   box.querySelector("#go")?.focus();
 }
+// A file that the app could not get is still wanted, so the browser goes on with it.
+function refuse() {
+  const q = questions[0];
+  if (q) send(q.browser && q.step === "failed" ? "browser" : "decline", { id: q.id });
+}
 $("#ask").addEventListener("cancel", (e) => {
   e.preventDefault();
-  if (questions[0]) send("decline", { id: questions[0].id });
+  refuse();
 });
 
 // Settings
@@ -304,8 +309,9 @@ function drawSettings() {
     pick("sConnections", "connections", [1, 2, 4, 8, 16, 32].map((n) => [n, String(n)]), t("sConnectionsText"), true),
     pick("sParallel", "parallel", [1, 2, 3, 5, 10].map((n) => [n, String(n)]), "", true),
     pick("sLimit", "limit", [[0, t("noLimit")], ...[256, 512, 1024, 2048, 5120, 10240].map((n) => [n, `${bytes(n * 1024)}/s`])], "", true),
-    tick("sSchedule", "schedule", t("sScheduleText")),
-    s.schedule ? line("sTimes", "", h("div", { className: "times" }, clock("from"), t("to"), clock("until"))) : null,
+    // Android does not let an app wait for the night.
+    ANDROID() ? null : tick("sSchedule", "schedule", t("sScheduleText")),
+    s.schedule && !ANDROID() ? line("sTimes", "", h("div", { className: "times" }, clock("from"), t("to"), clock("until"))) : null,
     h("h2", {}, t("sBrowser")),
     line("sDefault", t(s.browser_default === "yes" ? "sDefaultYes" : "sDefaultText"), s.browser_default === "yes" ? null : h("button", { className: "line", onclick: () => send("browserDefault") }, t("set"))),
     line("sTrusted", t(s.trusted ? "sTrustedOn" : "sTrustedOff"), label(h("input", { type: "checkbox", checked: !!s.trusted, disabled: !s.trusted, onchange: () => set("trusted")(false) }), "sTrusted")),
@@ -319,11 +325,21 @@ function drawSettings() {
   $("#page").scrollTop = at;
 }
 
+// The back button of Android. Returns whether there was something to go back from.
+function back() {
+  if (!$("#menu").hidden) closeMenu();
+  else if ($("#sure").open) $("#sure").close();
+  else if ($("#ask").open) refuse();
+  else if (view !== "all" && !document.documentElement.classList.contains("only")) { view = "all"; draw(); }
+  else return false;
+  return true;
+}
+
 // Messages of the core
 
 function receive(m) {
   switch (m.type) {
-    case "system": [os, systemLang] = [m.os, m.lang]; draw(); break;
+    case "system": [os, systemLang] = [m.os, m.lang]; document.documentElement.classList.toggle("only", !!m.only); draw(); break;
     case "settings": [settings, version] = [m.settings, m.version]; draw(); break;
     case "items":
       items = m.items;

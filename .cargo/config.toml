@@ -1,3 +1,7 @@
 # Windows has no Visual C++ runtime of its own, so the app brings what it needs along.
 [target.'cfg(all(windows, target_env = "msvc"))']
 rustflags = ["-C", "target-feature=+crt-static"]
+
+# Newer Android devices load memory in pages of 16 KiB.
+[target.'cfg(target_os = "android")']
+rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]

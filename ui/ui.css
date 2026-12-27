@@ -136,3 +136,7 @@ dialog::backdrop { background: #05071a80; }
   dialog#ask { margin: auto auto 0; width: 100vw; max-width: none; border-radius: 18px 18px 0 0; }
   .box { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
 }
+
+/* On Android the question of the browser stands alone, over the browser. */
+.only body { background: none; }
+.only #top, .only #middle { display: none; }

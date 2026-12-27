@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="running">กำลังดาวน์โหลด</string>
+    <string name="ended">ดาวน์โหลดเสร็จแล้ว</string>
+    <string name="loading">กำลังดาวน์โหลด %d รายการ</string>
+    <string name="saving">กำลังบันทึกไฟล์</string>
+    <string name="pause">หยุดชั่วคราว</string>
+    <string name="done">ดาวน์โหลดเสร็จแล้ว</string>
+    <string name="failed">ดาวน์โหลดไม่สำเร็จ</string>
+    <string name="interrupted">หยุดดาวน์โหลดไว้ก่อน</string>
+    <string name="interrupted_text">Android ให้แอพดาวน์โหลดเบื้องหลังได้วันละหกชั่วโมง เปิดแอพเพื่อโหลดต่อ</string>
+    <string name="started">กำลังดาวน์โหลดด้วย IngUn Downloader</string>
+    <string name="cannot_open">ไม่มีแอพที่เปิดไฟล์นี้ได้</string>
+    <string name="no_browser">ยังไม่ได้ติดตั้ง IngUn Browser</string>
+    <string name="no_space">พื้นที่ไม่พอสำหรับบันทึกไฟล์ลงในโฟลเดอร์ดาวน์โหลด</string>
+    <string name="update_failed">ยังไม่ได้ติดตั้งรุ่นใหม่</string>
+    <string name="no_link">ไม่พบลิงก์ในสิ่งที่แชร์มา</string>
+</resources>

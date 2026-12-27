@@ -1290,6 +1290,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ingun-android"
+version = "0.1.0"
+dependencies = [
+ "ingun-core",
+ "jni 0.22.5",
+ "serde_json",
+]
+
+[[package]]
 name = "ingun-core"
 version = "0.1.0"
 dependencies = [

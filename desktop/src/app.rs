@@ -320,7 +320,7 @@ fn tray(proxy: &Proxy, icon: Vec<u8>, thai: bool) -> Option<tray_icon::TrayIcon>
         menu.append(&MenuItem::with_id(id, if thai { th } else { en }, true, None)).ok()?;
     }
     let (chosen, clicked) = (proxy.clone(), proxy.clone());
-    MenuEvent::set_event_handler(Some(move |e: MenuEvent| drop(chosen.send_event(Msg::Tray(e.id.0)))));
+    MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |e: MenuEvent| drop(chosen.send_event(Msg::Tray(e.id.0))))));
     TrayIconEvent::set_event_handler(Some(move |e| {
         if cfg!(windows) && let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e {
             let _ = clicked.send_event(Msg::Tray("show".into()));

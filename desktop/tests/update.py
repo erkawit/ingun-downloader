@@ -69,11 +69,16 @@ def update(app, name, kind, data):
     process = subprocess.Popen([str(app)], env=environment)
     try:
         until("the update is loaded", lambda: (profile / "update" / name).exists() and (profile / "update" / name).stat().st_size == len(data))
-        time.sleep(3)
-        (profile / "do.new").write_text("update.step==='ready'?(send('install'),'sent'):update.step", "utf-8")
-        (profile / "do.new").replace(profile / "do")
-        until("the window answers", lambda: (profile / "did").exists() and (profile / "did").read_text("utf-8"))
-        assert json.loads((profile / "did").read_text("utf-8")) == "sent", (profile / "did").read_text("utf-8")
+
+        def press():
+            # There is no answer while the window is still loading, so it is asked again.
+            (profile / "did").unlink(missing_ok=True)
+            (profile / "do.new").write_text("update.step==='ready'?(send('install'),'sent'):update.step", "utf-8")
+            (profile / "do.new").replace(profile / "do")
+            time.sleep(1)
+            return process.poll() is not None or (profile / "did").exists() and "sent" in (profile / "did").read_text("utf-8")
+
+        until("the install button", press)
         process.wait(60)
     finally:
         process.kill()

@@ -9,7 +9,7 @@ const post = (message) => {
 const send = (c, more) => post({ c, ...more });
 
 let items = [], progress = new Map(), questions = [], settings = {}, update = {}, version = "", os = "", systemLang = "en";
-let view = "all", checked = "", form = { id: 0 }, toastTimer = 0;
+let view = "all", checked = "", form = { id: 0 }, toastTimer = 0, told = false;
 const ANDROID = () => os === "android";
 
 function t(key, ...values) {
@@ -47,6 +47,8 @@ function icon(name) {
   return svg;
 }
 
+// Android does not let an app open itself again.
+const installWord = () => t(ANDROID() ? "installOnly" : "install");
 const button = (name, act) => h("button", { className: "icon", title: t(name), "aria-label": t(name), onclick: act }, icon(name));
 
 function bytes(n) {
@@ -295,7 +297,7 @@ function drawSettings() {
     (options.some(([v]) => v === s[key]) ? options : [[s[key], String(s[key])], ...options]).map(([value, title]) => h("option", { value, selected: s[key] === value }, title))), name));
   const clock = (key) => h("input", { type: "time", value: s[key], "aria-label": t("sTimes"), onchange: (e) => set(key)(e.target.value) });
   const up = { found: t("found", update.version), loading: t("loading", update.version, update.percent), ready: t("ready", update.version), failed: t("updateFailed") }[update.step] || checked;
-  const act = update.step === "ready" ? h("button", { className: "main", onclick: () => send("install") }, t("install"))
+  const act = update.step === "ready" ? h("button", { className: "main", onclick: () => send("install") }, installWord())
     : update.step === "failed" ? h("button", { className: "line", onclick: () => send("releases") }, t("website"))
     : update.step === "found" ? h("button", { className: "main", onclick: () => send("update", { do: "load" }) }, t("download"))
     : h("button", { className: "line", disabled: update.step === "loading", onclick: () => send("update", { do: "check" }) }, t("check"));
@@ -337,10 +339,17 @@ function back() {
 
 // Messages of the core
 
+/// Tells once that a new version is there, as soon as the language is known.
+function news() {
+  if (update.step !== "ready" || told || !settings.lang || !os) return;
+  told = true;
+  toast(t("ready", update.version), installWord(), () => send("install"));
+}
+
 function receive(m) {
   switch (m.type) {
-    case "system": [os, systemLang] = [m.os, m.lang]; document.documentElement.classList.toggle("only", !!m.only); draw(); break;
-    case "settings": [settings, version] = [m.settings, m.version]; draw(); break;
+    case "system": [os, systemLang] = [m.os, m.lang]; document.documentElement.classList.toggle("only", !!m.only); draw(); news(); break;
+    case "settings": [settings, version] = [m.settings, m.version]; draw(); news(); break;
     case "items":
       items = m.items;
       for (const id of progress.keys()) if (!items.some((i) => i.id === id && i.state === "active")) progress.delete(id);
@@ -357,13 +366,11 @@ function receive(m) {
     case "notice": toast(problem(m.code)); break;
     case "copied": toast(t("offer"), t("download"), () => send("add", { urls: m.url })); break;
     case "checked": checked = t(m.result === "failed" ? "checkFailed" : "newest"); if (view === "settings") drawSettings(); break;
-    case "update": {
-      const news = m.step === "ready" && update.step !== "ready";
+    case "update":
       update = m;
       if (view === "settings") drawSettings();
-      if (news) toast(t("ready", m.version), t("install"), () => send("install"));
+      news();
       break;
-    }
   }
 }
 

@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), all = q => document.querySelectorAl
 const EN = {
   skip:"Skip to content", n1:"Splitting files", n2:"Video in pages", n3:"Permission", n4:"Features", n5:"Download",
   h1:"Download big files, pause, and pick up where you left off", h2:"IngUn Downloader is an app for downloading files and the video embedded in web pages, on Windows, Mac, Linux and Android.",
-  cta:"Go to downloads", cap:"The app, version 0.1.0, on a computer and on Android, with sample files",
+  cta:"Go to downloads", cap:"The app on a computer and on Android, with sample files",
   s1:"Split a file into parts and download them together", s2:"Some servers limit the speed of each connection. Opening several at once makes fuller use of your internet.",
   s3:"If the server has no such limit, splitting makes nothing faster, and no app can download faster than the internet you have. The app can use up to 32 parts per file. Try it in this example.",
   s4:"Server", s5:"Limits each connection to 20 Mbps", s6:"No limit", s7:"Connections", s9:"Your internet, 100 Mbps", s8:"Calculated for a 1 GB file on a 100 Mbps line. Not a measurement of the app.",
@@ -61,7 +61,7 @@ function drawShots() { for (const i of all("[data-shot]")) i.src = `img/app/${i.
 // What works with IngUn Browser depends on the browser version that is out.
 function drawPair() {
   $("pair").textContent = R.browser
-    ? T(`ตั้งเป็นแอพดาวน์โหลดหลักของ IngUn Browser ได้ตั้งแต่เบราว์เซอร์รุ่น ${R.browser} ถ้าใช้เบราว์เซอร์อื่น ให้คัดลอกลิงก์มาวาง`, `It can be the main download app of IngUn Browser, from browser version ${R.browser}. With other browsers, copy the link and paste it.`)
+    ? T(`ตั้งแต่ IngUn Browser รุ่น ${R.browser} เบราว์เซอร์จะถามก่อนว่าให้แอพนี้ดาวน์โหลดแทนทุกครั้ง เฉพาะเมื่อคุณเลือก หรือไม่ใช้ และส่งวิดีโอที่พบในหน้าเว็บมาให้ได้ ถ้าใช้เบราว์เซอร์อื่น ให้คัดลอกลิงก์มาวาง`, `From version ${R.browser}, IngUn Browser asks whether this app should take over downloads always, only when you choose it, or never. It can also hand over videos it finds in a page. With other browsers, copy the link and paste it.`)
     : T("IngUn Browser รุ่นที่ส่งงานมาให้แอพนี้ได้ยังไม่เปิดให้ดาวน์โหลด ระหว่างนี้คัดลอกลิงก์จากเบราว์เซอร์ใดก็ได้มาวาง", "The IngUn Browser version that can hand downloads to this app is not out yet. Until then, copy a link from any browser and paste it.");
 }
 

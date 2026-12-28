@@ -8,6 +8,6 @@ Static page, no build step. Vercel serves this folder (Root Directory: `website`
 - `img/logo*`, the favicons and `img/og.png` come from the logo PlayCH supplied.
 
 - `img/app/*.webp` show the interface of 0.1.0 (`ui/`) with sample data, in Thai and English, light and dark. Replace the set together when the interface changes.
-- When the IngUn Browser version that hands downloads over is released, put its number in `browser` in `release.js`. The permission section follows it.
+- `browser` in `release.js` is the first IngUn Browser version that hands downloads over. The permission section shows it.
 
 Preview: `python3 -m http.server -d website`

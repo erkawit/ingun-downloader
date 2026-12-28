@@ -192,6 +192,19 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk ../dist/IngUn-Downloader-Android.apk
           rm -f "$RUNNER_TEMP/release.jks"
           ls -l ../dist
+      # Only apps with the same signature share cookies, see docs/browser-contract.md.
+      - name: Compare the signature with IngUn Browser
+        env:
+          INGUN_KEYSTORE_DATA: ${{ secrets.INGUN_KEYSTORE_DATA }}
+        run: |
+          if [ -z "$INGUN_KEYSTORE_DATA" ]; then echo "There is no signing key."; exit; fi
+          curl -sSfL -o "$RUNNER_TEMP/browser.apk" https://github.com/erkawit/ingun-browser/releases/latest/download/IngUn-Browser-Android.apk
+          signer() { "$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)" verify --print-certs "$1" | sed -n 's/.*certificate SHA-256 digest: //p' | sort -u; }
+          own=$(signer dist/IngUn-Downloader-Android.apk)
+          browser=$(signer "$RUNNER_TEMP/browser.apk")
+          echo "IngUn Downloader: $own"
+          echo "IngUn Browser:    $browser"
+          test -n "$own" && test "$own" = "$browser"
       - name: Allow hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules

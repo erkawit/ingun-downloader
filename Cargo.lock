@@ -1291,7 +1291,7 @@ dependencies = [
 
 [[package]]
 name = "ingun-android"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ingun-core",
  "jni 0.22.5",
@@ -1300,7 +1300,7 @@ dependencies = [
 
 [[package]]
 name = "ingun-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aes",
  "cbc",
@@ -1318,7 +1318,7 @@ dependencies = [
 
 [[package]]
 name = "ingun-downloader"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "arboard",
  "dirs",

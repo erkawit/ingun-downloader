@@ -127,17 +127,14 @@ def press(text, question=False):
 
 
 def tap(*texts):
-    """Presses a button of the system."""
-    def look():
-        shell("uiautomator", "dump", "/sdcard/w.xml", check=False)
-        xml = shell("cat", "/sdcard/w.xml", check=False)
-        for text in texts:
-            at = re.search(rf'text="{text}"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml, re.I)
-            if at:
-                a, b, c, d = map(int, at.groups())
-                shell("input", "tap", (a + c) // 2, (b + d) // 2)
-                return True
-    until(f"tap {texts}", look)
+    """Presses a button of the system, if there is one."""
+    shell("uiautomator", "dump", "/sdcard/w.xml", check=False)
+    xml = shell("cat", "/sdcard/w.xml", check=False)
+    for text in texts:
+        at = re.search(rf'text="{text}"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml, re.I)
+        if at:
+            a, b, c, d = map(int, at.groups())
+            shell("input", "tap", (a + c) // 2, (b + d) // 2)
 
 
 def heard():
@@ -245,8 +242,18 @@ def run():
     shell("am", "start", "-n", f"{APP}/.MainActivity")
     until("the update", lambda: js("update.step") == "ready")
     js("send('install')")
-    tap("update", "install")
-    until("the new version", lambda: re.search(r"lastUpdateTime=(.*)", shell("dumpsys", "package", APP))[1] != installed, 90)
+
+    def updated():
+        if re.search(r"lastUpdateTime=(.*)", shell("dumpsys", "package", APP))[1] != installed:
+            return True
+        # Whether the system asks depends on its version.
+        tap("update", "install")
+    until("the new version", updated, 90)
+    # An app may not open itself again, so it leaves a notification.
+    until("the notification", lambda: "IngUn Downloader is up to date" in shell("dumpsys", "notification", "--noredact"))
+    shell("cmd", "statusbar", "expand-notifications")
+    shot("updated")
+    shell("cmd", "statusbar", "collapse")
 
     step("the release build")
     adb("uninstall", APP)

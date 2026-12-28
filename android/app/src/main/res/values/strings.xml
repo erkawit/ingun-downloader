@@ -16,4 +16,6 @@
     <string name="no_space">There is not enough space to save the file in Downloads</string>
     <string name="update_failed">The update was not installed</string>
     <string name="no_link">There is no link in what was shared</string>
+    <string name="updated">IngUn Downloader is up to date</string>
+    <string name="updated_text">Tap to open it</string>
 </resources>

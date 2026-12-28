@@ -59,6 +59,16 @@ public final class Updater extends BroadcastReceiver {
     @SuppressWarnings("deprecation")
     public void onReceive(Context context, Intent intent) {
         Engine.start(context);
+        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) {
+            // The system ended the app for the update and does not let it open itself again. The settings arrive in a moment.
+            PendingResult more = goAsync();
+            Engine.MAIN.postDelayed(() -> {
+                Context words = Engine.words();
+                Engine.show(3, Engine.note(false).setContentTitle(words.getString(R.string.updated)).setContentText(words.getString(R.string.updated_text)).setAutoCancel(true).build());
+                more.finish();
+            }, 500);
+            return;
+        }
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent question = intent.getParcelableExtra(Intent.EXTRA_INTENT);

@@ -17,7 +17,8 @@ import time
 
 binary, package = pathlib.Path(sys.argv[1]).absolute(), pathlib.Path(sys.argv[2]).absolute()
 WINDOWS, MAC = sys.platform == "win32", sys.platform == "darwin"
-root = pathlib.Path(tempfile.mkdtemp(prefix="ingun-update-"))
+# Resolved, because macOS starts apps under their real path.
+root = pathlib.Path(tempfile.mkdtemp(prefix="ingun-update-")).resolve()
 offer = {}
 
 

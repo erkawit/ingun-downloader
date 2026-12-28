@@ -134,8 +134,11 @@ impl App {
         self.window.set_visible(true);
         self.window.set_minimized(false);
         // Windows does not let a program in the background take the focus, but it may put its window on top.
-        self.window.set_always_on_top(true);
-        self.window.set_always_on_top(false);
+        // Some window managers on Linux put a new window at the bottom when it gives that up.
+        if cfg!(not(target_os = "linux")) {
+            self.window.set_always_on_top(true);
+            self.window.set_always_on_top(false);
+        }
         self.window.set_focus();
     }
 

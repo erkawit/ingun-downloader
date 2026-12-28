@@ -113,7 +113,7 @@ jobs:
       - name: Install what the window and the tests need
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev xvfb dbus-x11 ffmpeg desktop-file-utils fonts-thai-tlwg
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev xvfb dbus-x11 openbox xterm x11-utils ffmpeg desktop-file-utils fonts-thai-tlwg
       - name: Unit tests
         run: cargo test --locked --workspace --exclude ingun-android
       - name: Download from a test server
@@ -126,6 +126,9 @@ jobs:
           cargo build --locked -p ingun-downloader --features testing
           xvfb-run -a -s "-screen 0 1100x760x24" dbus-run-session python3 desktop/tests/app.py target/debug/ingun-downloader shots
         timeout-minutes: 10
+      - name: Open in front of other windows
+        run: xvfb-run -a -s "-screen 0 1100x760x24" dbus-run-session sh desktop/tests/front.sh target/debug/ingun-downloader
+        timeout-minutes: 2
       - uses: actions/upload-artifact@v7
         if: always()
         with:

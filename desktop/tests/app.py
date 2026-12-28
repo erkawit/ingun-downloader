@@ -21,7 +21,7 @@ work = pathlib.Path(tempfile.mkdtemp(prefix="ingun-app-"))
 profile, files = work / "p", work / "files"
 profile.mkdir()
 DATA = os.urandom(24 << 20)
-slow = 0.05
+slow = 1  # seconds for each 64 KiB, so that a download cannot end while a screenshot is taken
 
 
 class Server(http.server.BaseHTTPRequestHandler):
@@ -167,6 +167,7 @@ try:
     step("pausing and going on")
     press("หยุดชั่วคราว")
     sees("หยุดชั่วคราว ·")
+    slow = 0.05
     press("โหลดต่อ")
     until("the file", lambda: (files / "ภาพทะเล.zip").exists())
     assert (files / "ภาพทะเล.zip").read_bytes() == DATA

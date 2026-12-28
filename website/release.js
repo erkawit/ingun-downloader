@@ -9,7 +9,7 @@ window.RELEASE = {
   published: true,
   repo: "https://github.com/erkawit/ingun-downloader",
   version: "0.1.1",
-  browser: "",
+  browser: "0.9.0",
   windows: { url: files + "Setup-x64.exe", size: "3.8 MB", requires: "Windows 10 (1809) / 11, 64-bit", more: [["รุ่นพกพา ไม่ต้องติดตั้ง", "Portable, no installation", files + "Portable-x64.exe", "4.4 MB"]] },
   mac: { url: files + "macOS-universal.dmg", size: "4.8 MB", requires: "macOS 12+, Apple silicon / Intel", more: [] },
   linux: { url: files + "Linux-x64.deb", size: "1.8 MB", requires: "Ubuntu 22.04+ / Debian 12+, x64", more: [["ไฟล์ .tar.gz สำหรับระบบอื่นที่มี WebKitGTK 4.1", ".tar.gz for others with WebKitGTK 4.1", files + "Linux-x64.tar.gz", "2.4 MB"]] },

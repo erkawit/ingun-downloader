@@ -63,6 +63,8 @@ struct Question {
     title: String,
     private: bool,
     from_browser: bool,
+    /// The user picked it in the browser, which cannot load it by itself.
+    picked: bool,
     /// The user allowed the browser to start downloads without a question.
     trusted: bool,
     answer: Option<Answer>,
@@ -382,7 +384,7 @@ impl Core {
                 json!({"url": f.url, "kind": f.kind, "name": name})
             }).collect();
             json!({
-                "id": q.id, "url": q.url, "page": q.page, "title": q.title, "browser": q.from_browser, "step": q.step, "error": q.error, "kind": q.kind,
+                "id": q.id, "url": q.url, "page": q.page, "title": q.title, "browser": q.from_browser, "picked": q.picked, "step": q.step, "error": q.error, "kind": q.kind,
                 "name": q.name, "size": q.size, "seconds": q.seconds, "choices": choices, "found": found, "category": names::category(&q.name),
                 "folder": place, "again": inner.same(q).is_some(), "private": q.private,
             })
@@ -451,7 +453,7 @@ impl Core {
         let title: String = text(job, "title").chars().take(300).collect();
         inner.questions.push(Question {
             id, url: url.into(), who: Who::new(&referrer, &user_agent, &cookie, url), referrer, user_agent, page: text(job, "page"), title,
-            private: job["private"] == json!(true), from_browser, trusted, answer, step: "looking", error: String::new(), kind: "file",
+            private: job["private"] == json!(true), from_browser, picked: job["kind"] == json!("media"), trusted, answer, step: "looking", error: String::new(), kind: "file",
             name: names::clean(&text(job, "name")), size: job["size"].as_u64().unwrap_or(0), seconds: 0.0, choices: Vec::new(), found: Vec::new(), client, reply: None,
         });
         drop(inner);

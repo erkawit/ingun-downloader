@@ -245,7 +245,7 @@ function drawQuestion() {
     parts.push(h("h2", {}, t("looking")), from(q.url), h("div", { className: "buttons" }, cancel));
   } else if (q.step === "failed") {
     parts.push(h("h2", {}, t("cannot")), h("p", {}, problem(q.error)), from(q.url),
-      h("div", { className: "buttons" }, h("button", { className: "main", onclick: () => send(q.browser ? "browser" : "decline", { id }) }, t("close"))));
+      h("div", { className: "buttons" }, h("button", { className: "main", onclick: refuse }, t("close"))));
   } else if (q.found.length) {
     let chosen = q.found[0].url;
     parts.push(h("h2", {}, t("askFound")), from(q.url),
@@ -269,7 +269,7 @@ function drawQuestion() {
     }
     if (q.browser && !video) parts.push(h("label", { className: "tick" }, h("span", {}, t("always"), h("p", {}, t("alwaysText"))), h("input", { type: "checkbox", onchange: (e) => { form.always = e.target.checked; } })));
     parts.push(h("div", { className: "buttons" },
-      q.browser ? h("button", { className: "far", onclick: () => send("browser", { id }) }, t("inBrowser")) : h("button", { className: "far", onclick: () => start({ later: true }) }, t("later")),
+      q.picked ? null : q.browser ? h("button", { className: "far", onclick: () => send("browser", { id }) }, t("inBrowser")) : h("button", { className: "far", onclick: () => start({ later: true }) }, t("later")),
       cancel, h("button", { className: "main", id: "go", onclick: () => start() }, t(page ? "savePage" : "download"))));
   }
   box.replaceChildren(h("div", { className: "box" }, parts));
@@ -279,7 +279,7 @@ function drawQuestion() {
 // A file that the app could not get is still wanted, so the browser goes on with it.
 function refuse() {
   const q = questions[0];
-  if (q) send(q.browser && q.step === "failed" ? "browser" : "decline", { id: q.id });
+  if (q) send(q.browser && !q.picked && q.step === "failed" ? "browser" : "decline", { id: q.id });
 }
 $("#ask").addEventListener("cancel", (e) => {
   e.preventDefault();

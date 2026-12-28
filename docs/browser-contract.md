@@ -72,7 +72,8 @@ At most 20 questions wait at once. The app answers `browser` to more than that.
 
 `token` in the answer is there only when the user ticked "do not ask again for IngUn Browser" in the app. The browser keeps
 it with its settings, not in a synchronised or exported file, and sends it with later jobs. With a valid token the app starts
-`file` jobs without a question. `media` jobs always ask, because the user picks the quality there. The user can take the
+`file` jobs without a question. `media` jobs always ask, because the user picks the quality there. They
+offer no "let the browser do it", since the browser cannot load a video by itself. The user can take the
 permission back in the app, which makes the token worthless; the browser then simply gets `asking` again. A token never
 goes to a page.
 

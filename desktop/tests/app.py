@@ -191,6 +191,14 @@ try:
         assert answer(fourth)["state"] == state
     assert not (files / "fourth.bin").exists()
 
+    step("a video that the user picked in the browser")
+    fifth = browser(kind="media", url=base + "/files/wave.mp4")
+    answer(fifth)
+    sees("IngUn Browser ขอดาวน์โหลดวิดีโอนี้")
+    assert "ให้เบราว์เซอร์โหลดเอง" not in js("document.querySelector('#ask').innerText"), "the browser cannot load it"
+    press("ยกเลิก")
+    assert answer(fifth)["state"] == "cancelled"
+
     step("a page with two videos")
     js(f"document.querySelector('#url').value='{base}/films'")
     press("ดาวน์โหลด")

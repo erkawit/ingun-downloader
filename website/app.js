@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), all = q => document.querySelectorAl
 const EN = {
   skip:"Skip to content", n1:"Splitting files", n2:"Video in pages", n3:"Permission", n4:"Features", n5:"Download",
   h1:"Download big files, pause, and pick up where you left off", h2:"IngUn Downloader is an app for downloading files and the video embedded in web pages, on Windows, Mac, Linux and Android.",
-  cta:"Go to downloads", cap:"The app, version 0.1.0, on a computer and on Android, with sample files",
+  cta:"Go to downloads", cap:"The app on a computer and on Android, with sample files",
   s1:"Split a file into parts and download them together", s2:"Some servers limit the speed of each connection. Opening several at once makes fuller use of your internet.",
   s3:"If the server has no such limit, splitting makes nothing faster, and no app can download faster than the internet you have. The app can use up to 32 parts per file. Try it in this example.",
   s4:"Server", s5:"Limits each connection to 20 Mbps", s6:"No limit", s7:"Connections", s9:"Your internet, 100 Mbps", s8:"Calculated for a 1 GB file on a 100 Mbps line. Not a measurement of the app.",

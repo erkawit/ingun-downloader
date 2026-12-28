@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The same as the side bar in ui.css. -->
+    <color name="bar">#F2F1FD</color>
+    <color name="accent">#5A2FD6</color>
+    <color name="icon_background">#ECEBFD</color>
+</resources>

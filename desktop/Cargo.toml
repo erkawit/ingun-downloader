@@ -1,0 +1,35 @@
+[package]
+name = "ingun-downloader"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "IngUn Downloader: downloads files and videos quickly"
+
+[features]
+# Lets tests bring their own places and drive the window over a file. Never enabled in releases.
+testing = ["ingun-core/testing"]
+
+[dependencies]
+ingun-core = { path = "../core" }
+wry = "0.58"
+tao = "0.38"
+serde_json = "1"
+dirs = "7"
+interprocess = "2.4"
+arboard = { version = "3.7", default-features = false }
+notify-rust = "4"
+getrandom = "0.4.4"
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+rfd = { version = "0.18", default-features = false }
+tray-icon = { version = "0.29", default-features = false }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Registry", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[build-dependencies]
+image = { version = "0.25", default-features = false, features = ["png"] }
+winresource = "0.1"

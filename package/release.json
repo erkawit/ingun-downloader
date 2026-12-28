@@ -1,0 +1,15 @@
+{
+  "version": "0.1.0",
+  "notes": {
+    "th": [
+      "ดาวน์โหลดไฟล์เดียวพร้อมกันได้ถึง 32 ส่วน หยุดแล้วโหลดต่อได้ และจัดคิวให้",
+      "ค้นหาวิดีโอที่ฝังอยู่ในหน้าเว็บ เลือกความละเอียด แล้วรวมภาพกับเสียงเป็นไฟล์ MP4",
+      "รับดาวน์โหลดจาก IngUn Browser โดยถามคุณก่อน"
+    ],
+    "en": [
+      "Loads one file over up to 32 connections, with pause, resume and a queue",
+      "Finds the videos in a web page, lets you pick the quality, and joins picture and sound into one MP4",
+      "Takes over downloads from IngUn Browser after asking you"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">IngUn Downloader</string>
+    <string name="running">Downloads in progress</string>
+    <string name="ended">Finished downloads</string>
+    <string name="loading">Downloading %d</string>
+    <string name="saving">Saving the file</string>
+    <string name="pause">Pause</string>
+    <string name="done">Downloaded</string>
+    <string name="failed">Could not be downloaded</string>
+    <string name="interrupted">Downloads are paused</string>
+    <string name="interrupted_text">Android lets an app download for six hours a day in the background. Open the app to go on.</string>
+    <string name="started">Downloading with IngUn Downloader</string>
+    <string name="cannot_open">No app can open this file</string>
+    <string name="no_browser">IngUn Browser is not installed</string>
+    <string name="no_space">There is not enough space to save the file in Downloads</string>
+    <string name="update_failed">The update was not installed</string>
+    <string name="no_link">There is no link in what was shared</string>
+    <string name="updated">IngUn Downloader is up to date</string>
+    <string name="updated_text">Tap to open it</string>
+</resources>

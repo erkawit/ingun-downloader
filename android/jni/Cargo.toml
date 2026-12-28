@@ -1,0 +1,18 @@
+[package]
+name = "ingun-android"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Connects the core of IngUn Downloader with its Android app"
+
+[lib]
+name = "ingun"
+crate-type = ["cdylib"]
+
+[features]
+testing = ["ingun-core/testing"]
+
+[dependencies]
+ingun-core = { path = "../../core" }
+jni = "0.22"
+serde_json = "1"

@@ -7,6 +7,7 @@ Static page, no build step. Vercel serves this folder (Root Directory: `website`
 - `style.css`: colours are at the top, each with a light and a dark value.
 - `img/logo*`, the favicons and `img/og.png` come from the logo PlayCH supplied.
 
-The app window, the video page and the permission dialog are drawn mock-ups. On the first release, check the text against what the app does (`h`, `v`, `c` and `f` keys), and add how to open an unsigned installer if it needs that.
+- `img/app/*.webp` show the interface of 0.1.0 (`ui/`) with sample data, in Thai and English, light and dark. Replace the set together when the interface changes.
+- When the IngUn Browser version that hands downloads over is released, put its number in `browser` in `release.js`. The permission section follows it.
 
 Preview: `python3 -m http.server -d website`

@@ -137,6 +137,10 @@ def tap(*texts):
             shell("input", "tap", (a + c) // 2, (b + d) // 2)
 
 
+def focus():
+    return " ".join(re.findall(r"mCurrentFocus=(.*)", shell("dumpsys", "window", check=False)))
+
+
 def heard():
     return re.findall(r"standin *: (.*)", adb("logcat", "-d", "-s", "standin:I"))
 
@@ -192,6 +196,8 @@ def run():
     assert answer()["state"] == "cancelled"
     browser(url=BASE + "/files/three.bin")
     sees("wants to download", True)
+    # The page can be ready before its window gets the keys. Until then the key goes to the browser.
+    until("the question has the focus", lambda: "HandoffActivity" in focus())
     shell("input", "keyevent", "BACK")
     assert answer()["state"] == "cancelled"
     browser(url=BASE + "/files/three.bin")
@@ -277,6 +283,7 @@ try:
 except Exception:
     traceback.print_exc()
     shot("failure")
+    print("Focus:", focus())
     print(js("document.body.innerText"), js("document.body.innerText", True))
     print(adb("logcat", "-d", "-b", "crash", check=False))
     print(adb("logcat", "-d", "-t", "150", check=False))

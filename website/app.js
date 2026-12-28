@@ -2,21 +2,23 @@
 const $ = id => document.getElementById(id), all = q => document.querySelectorAll(q), root = document.documentElement, R = window.RELEASE;
 const EN = {
   skip:"Skip to content", n1:"Splitting files", n2:"Video in pages", n3:"Permission", n4:"Features", n5:"Download",
-  h1:"Download big files, pause, and pick up where you left off", h2:"IngUn Downloader is an app for downloading files and the video embedded in web pages. It is in development for Windows, Mac, Linux and Android.",
-  cta:"See development status", cap:"Mock-up of the app with sample files, sped up to show how it works. Try pausing and resuming.",
+  h1:"Download big files, pause, and pick up where you left off", h2:"IngUn Downloader is an app for downloading files and the video embedded in web pages, on Windows, Mac, Linux and Android.",
+  cta:"Go to downloads", cap:"The app, version 0.1.0, on a computer and on Android, with sample files",
   s1:"Split a file into parts and download them together", s2:"Some servers limit the speed of each connection. Opening several at once makes fuller use of your internet.",
-  s3:"If the server has no such limit, splitting makes nothing faster, and no app can download faster than the internet you have. Try it in this example.",
+  s3:"If the server has no such limit, splitting makes nothing faster, and no app can download faster than the internet you have. The app can use up to 32 parts per file. Try it in this example.",
   s4:"Server", s5:"Limits each connection to 20 Mbps", s6:"No limit", s7:"Connections", s9:"Your internet, 100 Mbps", s8:"Calculated for a 1 GB file on a 100 Mbps line. Not a measurement of the app.",
-  v1:"Found a video in a page? Choose to keep it", v2:"The app is designed to find video files embedded in a web page and let you choose the resolution before downloading.",
-  v3:"Video protected with DRM, such as films and series on most streaming services, is not supported. Only download video you have the right to keep.", v5:"1 video found on this page",
-  c1:"Works with IngUn Browser only when you allow it", c2:"The first time you use them together, you are asked whether downloads should go to this app. If you say no, the browser downloads files itself as usual.",
-  c3:"Once allowed, you can make it your main download app, and change your mind later.", c4:"Meet IngUn Browser",
-  c5:"Let IngUn Browser send downloads to IngUn Downloader?", c6:"Allow", c7:"Don’t allow", c8:"A mock-up. Pressing here changes nothing on your device.",
-  f1:"Planned for the first version", f2:"This list may change before release, and some things may work differently on each system.",
-  f3:"Any file type", f4:"Documents, music, video, archives or installers", f5:"Pause and resume", f6:"Continues from the same point when the server supports it",
-  f7:"Queue", f8:"Add several files and let the app work through them", f9:"Main download app", f10:"Set it to take downloads in place of the one you use now",
-  f11:"Updates inside the app", f12:"Get new versions without coming back to this site", f13:"Four systems", f14:"Windows, Mac, Linux and Android",
+  v1:"Found a video in a page? Choose to keep it", v2:"Paste the link of a web page and the app looks for the videos in it. Pick a resolution, or only the sound. When picture and sound come separately, they are joined into one MP4 file.",
+  v3:"It cannot download video protected with DRM, live broadcasts, or video from sites that hide its address, such as YouTube. Only download video you have the right to keep.",
+  c1:"It asks you before every download", c2:"See the file name, size and folder before you agree. Downloads from IngUn Browser are asked about too, until you choose not to be asked again, and you can take that back at any time.", c4:"Meet IngUn Browser",
+  f1:"What else it does", f2:"Menus in Thai and English, with light and dark themes",
+  f3:"Any file type", f4:"Documents, music, video, archives or installers", f5:"Pause and resume", f6:"Continues from the same point even after the connection drops or the app closes, if the server supports it",
+  f7:"Queue and speed", f8:"Line up files, limit the speed, and on a computer set the hours when the queue runs", f9:"Sorted by kind", f10:"See only videos, music or documents. On a computer it can also sort them into folders.",
+  f11:"Virus check after download", f12:"If IngUn Antivirus is installed, it checks finished files on Windows and Mac", f13:"Updates inside the app", f14:"Fetches new versions and asks before installing, with no need to come back to this site",
   d1:"The first version is in development", d2:"It is not open for download yet. When it is ready, the link for each system will be here.", d3:"Follow progress on GitHub",
+  o0:"If your device warns you the first time", o1:"The warning appears because the installers do not have a publisher certificate from Microsoft or Apple yet, and the app is not in Google Play. Only open files you downloaded from this page.",
+  o2:"Open the installer. If a blue window says Windows protected your PC, press More info", o3:"Check that the file name is IngUn-Downloader-Setup-x64.exe, then press Run anyway",
+  o4:"Open the app once. When your Mac says it cannot be opened, press Done", o5:"Open System Settings, choose Privacy & Security and scroll down to Security", o6:"Press Open Anyway and enter your Mac password",
+  o7:"On Ubuntu or Debian, open a terminal in your download folder and run this command", o8:"Open the APK file you downloaded", o9:"If your device asks, allow the browser or file app you used to install apps, then press Install",
   dn:"One coffee buys this project a little more time...", db:"Donate with Buy Me a Coffee", src:"Source code on GitHub", top:"Back to top"
 };
 const TH = {}; for (const e of all("[data-i]")) TH[e.dataset.i] = e.textContent;
@@ -24,71 +26,6 @@ const save = (k, v) => { try { localStorage[k] = v; } catch {} };
 let lang = "th"; try { if (localStorage.lang === "en") lang = "en"; } catch {}
 const T = (th, en) => lang === "en" ? en : th;
 const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-
-// Hero: a small download queue. Two files run at a time, and each part of a file fills on its own.
-const SLOTS = 2, FAST = 6;
-const start = () => [
-  { th:"รูปทริปน่าน.zip", en:"nan-trip-photos.zip", k:"zip", c:"#5a2fd6", mb:1200, rate:1.5, s:"run", p:[.82, .64, .71, .5, .58, .43, .66, .37] },
-  { th:"สอนทำข้าวซอย.mp4", en:"khao-soi-recipe.mp4", k:"video", c:"#c02bd4", mb:340, rate:1.4, s:"run", p:[.46, .3, .38, .22] },
-  { th:"เพลงประกอบงาน.flac", en:"event-music.flac", k:"music", c:"#0a7d62", mb:96, rate:1.6, s:"queue", p:[0, 0, 0, 0] },
-  { th:"รายงานประจำปี.pdf", en:"annual-report.pdf", k:"doc", c:"#0b62ff", mb:18, rate:1, s:"done", p:[1] }
-];
-let files = start();
-const got = f => f.p.reduce((a, b) => a + b, 0) / f.p.length;
-const size = mb => mb >= 1000 ? (mb / 1000).toFixed(1) + " GB" : mb + " MB";
-const count = s => files.filter(f => f.s === s).length;
-const finished = () => files.every(f => f.s === "done");
-function meta(f) {
-  if (f.s === "done") return T("เสร็จแล้ว ", "Done, ") + size(f.mb);
-  const pc = Math.floor(got(f) * 100) + "%";
-  if (f.s === "run") return `${pc}, ${(f.p.filter(x => x < 1).length * f.rate).toFixed(1)} MB/s`;
-  return f.s === "pause" ? T(`หยุดไว้ที่ ${pc}`, `Paused at ${pc}`) : T("รอคิว", "Queued");
-}
-function drawRows() {
-  const focus = document.activeElement?.dataset?.f;
-  $("rows").innerHTML = files.map((f, i) => {
-    const run = f.s === "run", name = T(f.th, f.en);
-    return `<li data-s="${f.s}"><span class="kind" style="background:${f.c}">${icon(f.k)}</span><div><div class="nm"><b>${name}</b><span>${meta(f)}</span></div><div class="parts" aria-hidden="true">${f.p.map(x => `<i><b style="width:${x * 100}%"></b></i>`).join("")}</div></div>${f.s === "done" ? `<span class="done">${icon("check")}</span>` : `<button type="button" class="act" data-f="${i}" aria-label="${run ? T("หยุด", "Pause") : T("โหลดต่อ", "Resume")} ${name}">${icon(run ? "pause" : f.s === "queue" ? "wait" : "play")}</button>`}</li>`;
-  }).join("");
-  if (focus) (document.querySelector(`[data-f="${focus}"]`) || $("allbtn")).focus({ preventScroll:true });
-  $("sum").textContent = finished() ? T("โหลดครบทุกไฟล์แล้ว", "All files downloaded") : T(`กำลังโหลด ${count("run")} ไฟล์ เสร็จแล้ว ${count("done")} ไฟล์`, `${count("run")} downloading, ${count("done")} done`);
-  $("allbtn").textContent = finished() ? T("เล่นอีกครั้ง", "Play again") : count("run") ? T("หยุดทั้งหมด", "Pause all") : T("โหลดต่อทั้งหมด", "Resume all");
-}
-function fillSlots() { for (const f of files) if (f.s === "queue" && count("run") < SLOTS) f.s = "run"; }
-function step(sec) {
-  let changed = false;
-  for (const f of files) if (f.s === "run") {
-    f.p = f.p.map(x => Math.min(1, x + f.rate * sec / (f.mb / f.p.length)));
-    if (f.p.every(x => x === 1)) { f.s = "done"; changed = true; }
-  }
-  if (changed) { fillSlots(); return drawRows(); }
-  files.forEach((f, i) => {
-    if (f.s !== "run") return;
-    const li = $("rows").children[i];
-    li.querySelector(".nm span").textContent = meta(f);
-    li.querySelectorAll(".parts b").forEach((b, j) => b.style.width = f.p[j] * 100 + "%");
-  });
-}
-$("rows").addEventListener("click", e => {
-  const b = e.target.closest("[data-f]"); if (!b) return;
-  const f = files[b.dataset.f];
-  if (f.s === "run") { f.s = "pause"; fillSlots(); }
-  else { // Starting one by hand puts the last running file back in the queue when both slots are taken.
-    if (count("run") >= SLOTS) files.findLast(x => x.s === "run").s = "queue";
-    f.s = "run";
-  }
-  drawRows();
-});
-$("allbtn").addEventListener("click", () => {
-  if (finished()) files = start();
-  else if (count("run")) { for (const f of files) if (f.s !== "done") f.s = "pause"; }
-  else { for (const f of files) if (f.s === "pause") f.s = "queue"; fillSlots(); }
-  drawRows();
-});
-let seen = true;
-new IntersectionObserver(es => { seen = es.at(-1).isIntersecting; }).observe($("rows"));
-const still = matchMedia("(prefers-reduced-motion:reduce)");
-setInterval(() => { if (seen && !document.hidden && !still.matches) step(.25 * FAST); }, 250);
 
 // Splitting: total speed is the smaller of the line and connections x per-connection limit.
 const LINE = 100, FILE = 8000; // Mbps, megabits
@@ -103,39 +40,29 @@ function drawSpeed() {
 $("limit").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cap = +b.dataset.v; drawSpeed(); } });
 $("conn").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { conn = +b.dataset.v; drawSpeed(); } });
 
-// Video found in a page
-const QUAL = [["1080p", 340], ["720p", 180], ["480p", 95]];
-let q = 0, grabbed = false;
-function drawQual() {
-  $("qual").setAttribute("aria-label", T("ความละเอียด", "Resolution"));
-  $("qual").innerHTML = QUAL.map(([n, mb], i) => `<label><input type="radio" name="q" id="q${i}" value="${i}"${i === q ? " checked" : ""}>${n}<span>${mb} MB</span></label>`).join("");
-  drawGrab();
-}
-function drawGrab() { $("grab").innerHTML = grabbed ? icon("check") + T("เพิ่มลงคิวแล้ว", "Added to the queue") : icon("down") + T("ดาวน์โหลด ", "Download ") + QUAL[q][0]; }
-$("qual").addEventListener("change", e => { q = +e.target.value; grabbed = false; drawGrab(); });
-$("grab").addEventListener("click", () => { grabbed = true; drawGrab(); });
-
-// Permission
-let answer = "";
-function drawAsk() {
-  $("link").className = answer;
-  for (const b of $("ask").children) b.setAttribute("aria-pressed", b.dataset.a === answer);
-  $("ans").textContent = answer === "yes" ? T("ไฟล์ที่กดดาวน์โหลดใน IngUn Browser จะมาอยู่ในคิวของแอพนี้", "Files you download in IngUn Browser will join this app’s queue.") : answer === "no" ? T("IngUn Browser จะดาวน์โหลดเองเหมือนเดิม และไม่ส่งอะไรมาที่แอพนี้", "IngUn Browser keeps downloading files itself and sends nothing to this app.") : T("ลองกดดูว่าแต่ละคำตอบมีผลอย่างไร", "Press an answer to see what it does.");
-}
-$("ask").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { answer = b.dataset.a; drawAsk(); } });
-
 // Downloads, from release.js
 function drawGet() {
   const P = [["Windows", R.windows], ["Mac", R.mac], ["Linux", R.linux], ["Android", R.android]], open = p => R.published && p.url, ready = P.some(([, p]) => open(p));
   $("get").innerHTML = P.map(([n, p]) => `<div><h3>${n}</h3>${open(p)
-    ? `<p>${[p.requires, p.size].filter(Boolean).join(", ")}</p><a class="btn" href="${p.url}">${T("ดาวน์โหลด", "Download")} ${R.version}</a>${p.more.map(([l, u]) => `<p><a href="${u}">${l}</a></p>`).join("")}`
+    ? `<p>${[p.requires, p.size].filter(Boolean).join(", ")}</p><a class="btn" href="${p.url}">${T("ดาวน์โหลด", "Download")} ${R.version}</a>${p.more.map(([th, en, u, size]) => `<p><a href="${u}">${T(th, en)} (${size})</a></p>`).join("")}`
     : `<p class="st">${ready ? T("เปิดให้ดาวน์โหลดภายหลัง", "Coming later") : T("กำลังพัฒนา", "In development")}</p>`}</div>`).join("");
   $("notes").href = R.repo;
+  $("first-open").hidden = !ready;
   if (!ready) return;
   $("herodl").innerHTML = P.filter(([, p]) => open(p)).map(([n, p]) => `<a class="btn" href="${p.url}">${icon("down")}${T("ดาวน์โหลดสำหรับ", "Download for")} ${n}</a>`).join("");
   $("dh").textContent = T("ดาวน์โหลด IngUn Downloader", "Download IngUn Downloader");
   $("dp").textContent = T(`รุ่น ${R.version} เปิดให้ดาวน์โหลดแล้ว`, `Version ${R.version} is ready to download.`);
-  $("notes").href = R.repo + "/releases/tag/v" + R.version; $("notes").textContent = T("ดูรายละเอียดรุ่นนี้บน GitHub", "See this version on GitHub");
+  $("notes").href = R.repo + "/releases/tag/v" + R.version; $("notes").textContent = T("ดูรายละเอียดรุ่นและค่า SHA-256 บน GitHub", "See release notes and SHA-256 values on GitHub");
+}
+
+// Screenshots exist for both languages and both themes: img/app/<name>-<language>-<theme>.webp
+function drawShots() { for (const i of all("[data-shot]")) i.src = `img/app/${i.dataset.shot}-${lang}-${i.classList.contains("dk") ? "dark" : "light"}.webp`; }
+
+// What works with IngUn Browser depends on the browser version that is out.
+function drawPair() {
+  $("pair").textContent = R.browser
+    ? T(`ตั้งเป็นแอพดาวน์โหลดหลักของ IngUn Browser ได้ตั้งแต่เบราว์เซอร์รุ่น ${R.browser} ถ้าใช้เบราว์เซอร์อื่น ให้คัดลอกลิงก์มาวาง`, `It can be the main download app of IngUn Browser, from browser version ${R.browser}. With other browsers, copy the link and paste it.`)
+    : T("IngUn Browser รุ่นที่ส่งงานมาให้แอพนี้ได้ยังไม่เปิดให้ดาวน์โหลด ระหว่างนี้คัดลอกลิงก์จากเบราว์เซอร์ใดก็ได้มาวาง", "The IngUn Browser version that can hand downloads to this app is not out yet. Until then, copy a link from any browser and paste it.");
 }
 
 function draw() {
@@ -144,7 +71,7 @@ function draw() {
   $("lang").textContent = lang === "en" ? "ไทย" : "English"; $("lang").lang = lang === "en" ? "th" : "en";
   $("theme").setAttribute("aria-label", T("สลับโทนสว่างและมืด", "Switch between light and dark"));
   document.title = T("IngUn Downloader | แอพช่วยดาวน์โหลดไฟล์และวิดีโอ", "IngUn Downloader | Download files and video");
-  drawRows(); drawSpeed(); drawQual(); drawAsk(); drawGet();
+  drawShots(); drawSpeed(); drawPair(); drawGet();
 }
 for (const a of all("[data-repo]")) a.href = R.repo;
 $("lang").addEventListener("click", () => { lang = lang === "en" ? "th" : "en"; save("lang", lang); draw(); });

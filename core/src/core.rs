@@ -359,6 +359,8 @@ impl Core {
         // The interface only has to know that there is one.
         settings["trusted"] = json!(!inner.store.settings.token.is_empty());
         settings["token"].take();
+        // The browser gets its token with the next answer, so there is one more question.
+        settings["confirm"] = settings["token_new"].take();
         settings["place"] = json!(self.folder(&inner));
         json!({"type": "settings", "settings": settings, "version": update::VERSION})
     }
@@ -387,6 +389,7 @@ impl Core {
                 "id": q.id, "url": q.url, "page": q.page, "title": q.title, "browser": q.from_browser, "picked": q.picked, "step": q.step, "error": q.error, "kind": q.kind,
                 "name": q.name, "size": q.size, "seconds": q.seconds, "choices": choices, "found": found, "category": names::category(&q.name),
                 "folder": place, "again": inner.same(q).is_some(), "private": q.private,
+                "always": q.from_browser && !q.picked && inner.store.settings.token_new,
             })
         }).collect();
         json!({"type": "questions", "questions": list})
@@ -401,7 +404,8 @@ impl Core {
     }
 
     /// A download or video from IngUn Browser. Returns the number of the question, for taking it back.
-    pub fn offer(self: &Arc<Self>, job: &Value, answer: Answer) -> Option<u64> {
+    /// `known` means that the system vouches for the browser, which then needs no token.
+    pub fn offer(self: &Arc<Self>, job: &Value, known: bool, answer: Answer) -> Option<u64> {
         let refuse = |answer: Answer| {
             answer("browser", "");
             None
@@ -427,7 +431,7 @@ impl Core {
                 return refuse(answer);
             }
             let token = &inner.store.settings.token;
-            !media && !token.is_empty() && same_text(token, job["token"].as_str().unwrap_or_default())
+            !media && !token.is_empty() && (known || same_text(token, job["token"].as_str().unwrap_or_default()))
         };
         Some(self.ask(url.as_str(), job, Some(answer), trusted))
     }
@@ -567,8 +571,9 @@ impl Core {
         if command["always"] == json!(true) && q.from_browser {
             if inner.store.settings.token.is_empty() {
                 inner.store.settings.token = random();
-                inner.store.save_settings();
             }
+            inner.store.settings.token_new = false;
+            inner.store.save_settings();
             token.clone_from(&inner.store.settings.token);
         }
         // The open answer goes on as the download if there is room, so a link that works once is not asked twice.
@@ -677,7 +682,14 @@ impl Core {
             "proxy" => s.proxy = string.trim().into(),
             "auto_update" => s.auto_update = on,
             // The browser may start downloads only until the user takes that back.
-            "trusted" if !on => s.token.clear(),
+            "trusted" if !on => {
+                s.token.clear();
+                s.token_new = false;
+            }
+            "trusted" if s.token.is_empty() => {
+                s.token = random();
+                s.token_new = true;
+            }
             _ => return,
         }
         inner.store.save_settings();

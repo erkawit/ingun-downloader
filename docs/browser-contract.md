@@ -70,7 +70,10 @@ At most 20 questions wait at once. The app answers `browser` to more than that.
 
 ### Do not ask again
 
-`token` in the answer is there only when the user ticked "do not ask again for IngUn Browser" in the app. The browser keeps
+`token` in the answer is there only when the user ticked "do not ask again for IngUn Browser" in the app. The user can also
+allow it in the app's settings. On a computer the next question then has the tick already, because the browser still needs
+the token. On Android there is no further question: the system names the caller, and the app checks its certificate, so a
+browser that passes both needs no token. The browser keeps
 it with its settings, not in a synchronised or exported file, and sends it with later jobs. With a valid token the app starts
 `file` jobs without a question. `media` jobs always ask, because the user picks the quality there. They
 offer no "let the browser do it", since the browser cannot load a video by itself. The user can take the

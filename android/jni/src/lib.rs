@@ -71,7 +71,7 @@ pub extern "system" fn Java_com_ingun_downloader_Native_send<'l>(mut env: EnvUno
 /// Hands over a job of the browser. The answer comes through `answered` with the same ticket.
 /// Returns the number of the question, or 0 if there is none.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_ingun_downloader_Native_offer<'l>(mut env: EnvUnowned<'l>, _class: JClass<'l>, job: JString<'l>, ticket: jlong) -> jlong {
+pub extern "system" fn Java_com_ingun_downloader_Native_offer<'l>(mut env: EnvUnowned<'l>, _class: JClass<'l>, job: JString<'l>, known: jboolean, ticket: jlong) -> jlong {
     env.with_env(|env| -> Result<jlong> {
         let job: Value = serde_json::from_str(&job.try_to_string(env)?).unwrap_or_default();
         let answer = move |state: &str, token: &str| {
@@ -81,7 +81,7 @@ pub extern "system" fn Java_com_ingun_downloader_Native_offer<'l>(mut env: EnvUn
                 Ok(())
             });
         };
-        Ok(core().and_then(|core| core.offer(&job, Box::new(answer))).unwrap_or(0) as jlong)
+        Ok(core().and_then(|core| core.offer(&job, known, Box::new(answer))).unwrap_or(0) as jlong)
     }).resolve::<ThrowRuntimeExAndDefault>()
 }
 

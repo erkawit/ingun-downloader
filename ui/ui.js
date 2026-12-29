@@ -234,7 +234,7 @@ function drawQuestion() {
   // What the user typed stays when something about the question changes.
   const step = `${q.step} ${q.url} ${document.documentElement.lang} ${os}`;
   if (form.id === q.id && form.step === step) return;
-  form = { id: q.id, step, folder: "", choice: 0, sound: false, always: false, name: q.name };
+  form = { id: q.id, step, folder: "", choice: 0, sound: false, always: q.always, name: q.name };
   const id = q.id, video = q.kind === "stream" || q.category === "video";
   const from = (extra) => h("div", { className: "from" }, q.step === "looking" ? h("div", { className: "wait" }) : icon(q.category), h("div", {}, h("b", {}, q.title || q.name || host(q.url)), h("small", {}, extra || q.page && host(q.page) || q.url)));
   const cancel = h("button", { onclick: () => send("decline", { id }) }, t("cancel"));
@@ -267,7 +267,7 @@ function drawQuestion() {
       parts.push(h("label", { className: "field" }, h("span", {}, t("name")), h("input", { type: "text", value: q.name, spellcheck: false, oninput: (e) => { form.name = e.target.value; } })));
       if (!ANDROID()) parts.push(h("div", {}, h("div", { className: "label" }, t("place")), h("div", { className: "place" }, h("output", { id: "place", title: q.folder }, q.folder), h("button", { className: "line", onclick: () => send("folder", { for: id, start: form.folder || q.folder }) }, t("change")))));
     }
-    if (q.browser && !video) parts.push(h("label", { className: "tick" }, h("span", {}, t("always"), h("p", {}, t("alwaysText"))), h("input", { type: "checkbox", onchange: (e) => { form.always = e.target.checked; } })));
+    if (q.browser && (!video || q.always)) parts.push(h("label", { className: "tick" }, h("span", {}, t("always"), h("p", {}, t("alwaysText"))), h("input", { type: "checkbox", checked: q.always, onchange: (e) => { form.always = e.target.checked; } })));
     parts.push(h("div", { className: "buttons" },
       q.picked ? null : q.browser ? h("button", { className: "far", onclick: () => send("browser", { id }) }, t("inBrowser")) : h("button", { className: "far", onclick: () => start({ later: true }) }, t("later")),
       cancel, h("button", { className: "main", id: "go", onclick: () => start() }, t(page ? "savePage" : "download"))));
@@ -316,7 +316,7 @@ function drawSettings() {
     s.schedule && !ANDROID() ? line("sTimes", "", h("div", { className: "times" }, clock("from"), t("to"), clock("until"))) : null,
     h("h2", {}, t("sBrowser")),
     line("sDefault", t(s.browser_default === "yes" ? "sDefaultYes" : "sDefaultText"), s.browser_default === "yes" ? null : h("button", { className: "line", onclick: () => send("browserDefault") }, t("set"))),
-    line("sTrusted", t(s.trusted ? "sTrustedOn" : "sTrustedOff"), label(h("input", { type: "checkbox", checked: !!s.trusted, disabled: !s.trusted, onchange: () => set("trusted")(false) }), "sTrusted")),
+    line("sTrusted", t(!s.trusted ? "sTrustedOff" : s.confirm && !ANDROID() ? "sTrustedNext" : "sTrustedOn"), label(h("input", { type: "checkbox", checked: !!s.trusted, onchange: (e) => set("trusted")(e.target.checked) }), "sTrusted")),
     h("h2", {}, t("sApp")),
     pick("sLang", "lang", [["auto", t("auto")], ["th", "ไทย"], ["en", "English"]]),
     pick("sTheme", "theme", [["system", t("auto")], ["light", t("light")], ["dark", t("dark")]]),

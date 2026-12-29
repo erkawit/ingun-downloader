@@ -37,6 +37,8 @@ pub struct Settings {
     pub auto_update: bool,
     /// Proves that IngUn Browser may start downloads without a question. Empty while it may not.
     pub token: String,
+    /// The user turned that on in the settings, and the browser does not have the token yet.
+    pub token_new: bool,
     /// What the browser last said about being the default, "yes", "no" or empty.
     pub browser_default: String,
 }
@@ -59,6 +61,7 @@ impl Default for Settings {
             proxy: String::new(),
             auto_update: true,
             token: String::new(),
+            token_new: false,
             browser_default: String::new(),
         }
     }

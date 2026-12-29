@@ -243,7 +243,8 @@ def run():
     shell("am", "start", "-n", f"{APP}/.HandoffActivity", "-a", f"{APP}.ADD", "--es", "ingun.job", job)
     time.sleep(3)
     assert "evil" not in shell("ls", "/sdcard/Download")
-    press("All")
+    js("[...document.querySelectorAll('button')].find(b=>/^All\\b/.test(b.innerText.trim())).click()")
+    until("the list", lambda: js("view") == "all")
 
     step("a shared link is a question")
     shell("am", "start", "-n", f"{APP}/.MainActivity", "-a", "android.intent.action.SEND", "-t", "text/plain", "--es", "android.intent.extra.TEXT", f"Look at this: {BASE}/files/slow.zip")

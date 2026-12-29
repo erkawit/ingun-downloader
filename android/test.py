@@ -141,6 +141,14 @@ def focus():
     return " ".join(re.findall(r"mCurrentFocus=(.*)", shell("dumpsys", "window", check=False)))
 
 
+def in_front(window):
+    now = focus()
+    # The home screen of a slow emulator may hang. The message about it lies over everything and takes the keys.
+    if "Application Not Responding" in now and APP not in now:
+        tap("Wait")
+    return window in now
+
+
 def heard():
     return re.findall(r"standin *: (.*)", adb("logcat", "-d", "-s", "standin:I"))
 
@@ -214,8 +222,8 @@ def run():
     assert answer()["state"] == "cancelled"
     browser(url=BASE + "/files/three.bin")
     sees("wants to download", True)
-    # The page can be ready before its window gets the keys. Until then the key goes to the browser.
-    until("the question has the focus", lambda: "HandoffActivity" in focus())
+    # The page can be ready before its window gets the keys.
+    until("the question has the focus", lambda: in_front("HandoffActivity"))
     shell("input", "keyevent", "BACK")
     assert answer()["state"] == "cancelled"
     browser(url=BASE + "/files/three.bin")
@@ -276,6 +284,7 @@ def run():
         if re.search(r"lastUpdateTime=(.*)", shell("dumpsys", "package", APP))[1] != installed:
             return True
         # Whether the system asks depends on its version.
+        in_front("")
         tap("update", "install")
     until("the new version", updated, 90)
     # An app may not open itself again, so it leaves a notification.

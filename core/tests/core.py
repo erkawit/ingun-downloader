@@ -193,8 +193,8 @@ class App:
         assert message["ok"] == ok, message
         return pathlib.Path(message["path"]) if ok else message
 
-    def offer(self, path, **job):
-        self.send("offer", job={"v": 1, "kind": "file", "url": base + path, **job})
+    def offer(self, path, known=False, **job):
+        self.send("offer", known=known, job={"v": 1, "kind": "file", "url": base + path, **job})
 
     def close(self):
         self.process.stdin.close()
@@ -335,6 +335,35 @@ def test_browser():
     question = app.question()
     app.send("browser", id=question["id"])
     assert app.wait("answer")["state"] == "browser"
+    # It can be given in the settings. A browser that the system does not vouch for gets the token with one more question.
+    app.offer("/chunked", known=True)
+    question = app.question()
+    assert not question["always"]
+    app.send("decline", id=question["id"])
+    app.wait("answer")
+    app.send("set", key="trusted", value=True)
+    app.offer("/chunked", known=True)
+    assert app.wait("answer")["state"] == "accepted"
+    app.ended()
+    assert app.last["settings"]["settings"]["confirm"]
+    app.offer("/media/muxed/main.m3u8", kind="media", known=True)
+    question = app.question()
+    assert not question["always"]
+    app.send("decline", id=question["id"])
+    app.wait("answer")
+    app.offer("/chunked", token=token["token"])
+    question = app.question()
+    assert question["always"]
+    app.send("accept", id=question["id"], always=True, anew=True)
+    new = app.wait("answer")
+    assert new["token"] and new["token"] != token["token"]
+    app.ended()
+    settings = app.last["settings"]["settings"]
+    assert settings["trusted"] and not settings["confirm"]
+    app.offer("/chunked", token=new["token"])
+    assert app.wait("answer")["state"] == "accepted"
+    app.ended()
+    app.send("set", key="trusted", value=False)
     app.offer("/chunked")
     question = app.question()
     app.send("withdraw", id=question["id"])

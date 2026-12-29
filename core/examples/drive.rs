@@ -14,7 +14,7 @@ fn main() {
         let command: Value = serde_json::from_str(&line).expect("JSON");
         match command["c"].as_str() {
             Some("offer") => {
-                let question = core.offer(&command["job"], Box::new(|how, token| println!("{}", json!({"type": "answer", "state": how, "token": token}))));
+                let question = core.offer(&command["job"], command["known"] == json!(true), Box::new(|how, token| println!("{}", json!({"type": "answer", "state": how, "token": token}))));
                 println!("{}", json!({"type": "offered", "id": question}));
             }
             Some("withdraw") => core.withdraw(command["id"].as_u64().unwrap()),

@@ -13,7 +13,7 @@ final class Native {
 
     static native void send(String command);
 
-    static native long offer(String job, long ticket);
+    static native long offer(String job, boolean known, long ticket);
 
     static native void withdraw(long id);
 

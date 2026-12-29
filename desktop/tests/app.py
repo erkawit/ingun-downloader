@@ -229,6 +229,20 @@ try:
     sees("Version 99.0.0 is ready")
     until("a dark window", lambda: js("document.documentElement.classList.contains('dark')"))
     shot("settings")
+    trust = "[...document.querySelectorAll('.set input[type=checkbox]')].find(i=>i.getAttribute('aria-label')?.includes('without asking'))"
+    js(f"{trust}.click()")
+    sees("The app asks you each time.")
+    js(f"{trust}.click()")
+    sees("There is one more question")
+    fourth = browser(url=base + "/files/fourth.bin", token=last["token"])
+    assert answer(fourth)["state"] == "asking"
+    until("the tick", lambda: js("document.querySelector('#ask input[type=checkbox]')?.checked"))
+    press("Download")
+    fresh = answer(fourth)
+    assert fresh["state"] == "accepted" and fresh["token"] not in ("", last["token"]), fresh
+    press("Settings")
+    sees("Files start at once.")
+    shot("trusted")
     press("All")
     sees("sea.mp4")
     shot("list")

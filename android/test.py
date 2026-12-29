@@ -170,7 +170,7 @@ def run():
     step("installing")
     for package in (APP, BROWSER):
         adb("uninstall", package, check=False)
-    shell("rm", "-rf", "/sdcard/Download/one.bin", "/sdcard/Download/two.bin", "/sdcard/Download/slow.zip", check=False)
+    shell("rm", "-rf", "/sdcard/Download/one.bin", "/sdcard/Download/two.bin", "/sdcard/Download/again.bin", "/sdcard/Download/slow.zip", check=False)
     adb("install", "-g", apk)
     adb("install", "-g", standin)
     adb("reverse", f"tcp:{PORT}", f"tcp:{PORT}")
@@ -189,6 +189,24 @@ def run():
     browser(url=BASE + "/files/two.bin", token=last["token"])
     assert answer()["state"] == "accepted"
     saved("two.bin")
+
+    step("the settings turn the question off and on")
+    shell("am", "start", "-n", f"{APP}/.MainActivity")
+    trust = "[...document.querySelectorAll('.set input[type=checkbox]')].find(i=>i.getAttribute('aria-label')?.includes('without asking'))"
+    press("Settings")
+    sees("Files start at once.")
+    js(f"{trust}.click()")
+    sees("The app asks you each time.")
+    js(f"{trust}.click()")
+    sees("Files start at once.")
+    shot("trusted")
+    browser(url=BASE + "/files/again.bin")
+    assert answer()["state"] == "accepted"
+    saved("again.bin")
+    shell("am", "start", "-n", f"{APP}/.MainActivity")
+    press("Settings")
+    js(f"{trust}.click()")
+    sees("The app asks you each time.")
 
     step("the user refuses")
     browser(url=BASE + "/files/three.bin")
@@ -209,10 +227,15 @@ def run():
     assert answer()["state"] == "accepted"
 
     step("nobody else can hand over a job")
+    shell("am", "start", "-n", f"{APP}/.MainActivity")
+    press("Settings")
+    js(f"{trust}.click()")
+    sees("Files start at once.")
     job = json.dumps({"v": 1, "kind": "file", "url": BASE + "/files/evil.bin", "token": last["token"]})
     shell("am", "start", "-n", f"{APP}/.HandoffActivity", "-a", f"{APP}.ADD", "--es", "ingun.job", job)
     time.sleep(3)
     assert "evil" not in shell("ls", "/sdcard/Download")
+    press("All")
 
     step("a shared link is a question")
     shell("am", "start", "-n", f"{APP}/.MainActivity", "-a", "android.intent.action.SEND", "-t", "text/plain", "--es", "android.intent.extra.TEXT", f"Look at this: {BASE}/files/slow.zip")

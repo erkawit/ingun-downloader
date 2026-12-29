@@ -1,11 +1,11 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "notes": {
     "th": [
-      "บน Linux คำถามก่อนดาวน์โหลดเปิดขึ้นมาหน้าเบราว์เซอร์แล้ว ไม่ซ่อนอยู่ข้างหลัง"
+      "เปิดให้ IngUn Browser เริ่มดาวน์โหลดโดยไม่ถามได้จากหน้าตั้งค่าแล้ว"
     ],
     "en": [
-      "On Linux, the question before a download now opens in front of the browser, not behind it"
+      "You can now let IngUn Browser start downloads without asking from the settings"
     ]
   }
 }

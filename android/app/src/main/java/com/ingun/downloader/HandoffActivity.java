@@ -53,7 +53,7 @@ public final class HandoffActivity extends Page {
         silent = job.optString("kind").equals("state");
         ticket = ++tickets;
         waiting.put(ticket, this);
-        question = Native.offer(job.toString(), ticket);
+        question = Native.offer(job.toString(), known, ticket);
         if (!silent) {
             open();
         }

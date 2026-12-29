@@ -111,7 +111,8 @@ fn serve(core: &Arc<Core>, stream: Stream, open: &dyn Fn(Vec<String>)) {
         return;
     }
     let back = stream.clone();
-    let question = core.offer(&request, Box::new(move |state, token| {
+    // Any program of this user can start the app this way, so only the token proves who asks.
+    let question = core.offer(&request, false, Box::new(move |state, token| {
         let mut answer = json!({"v": 1, "state": state});
         if !token.is_empty() {
             answer["token"] = json!(token);
